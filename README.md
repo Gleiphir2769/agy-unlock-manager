@@ -25,3 +25,11 @@ bash -c "$(curl -fsSL https://raw.githubusercontent.com/Gleiphir2769/agy-unlock-
 ## 来源
 
 内含 [AntiGravity-Unlocked](https://github.com/iliaoke/AntiGravity-Unlocked/tree/00d1ec6748cf6e07aeee0d6390faf54f3aefc6a6) 的运行文件，保留原作者 MIT 许可。修改第三方客户端可能影响更新与完整性，请在了解相关服务条款后使用。
+
+## 运行中的会话
+
+3 和 4 在预检通过且发现目标被占用后，会列出当前 Linux 用户可见的所有 agy 进程（含其他安装路径及 T3 Code 会话）。选项 8 可单独执行此步骤。请先保存任务。
+
+- 回车默认 Yes。先发送 SIGTERM，5 秒后对仍存活的原进程发送 SIGKILL。输入 n 取消本次操作。
+- 不会追杀自动重启的新进程。复查发现残留或新进程时取消，必要时先暂停 T3 Code 的 Antigravity Provider。
+- 非交互输入不会默认结束进程。修改或恢复文件仍需输入 APPLY 或 RESTORE。

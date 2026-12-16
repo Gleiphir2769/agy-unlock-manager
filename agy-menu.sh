@@ -48,7 +48,6 @@ inspect_target(){
 change_target(){
   local action=$1 before fingerprint word expected
   inspect_target || return 1
-  [[ $count == 0 ]] || { echo '请在方便时关闭对应会话再操作。不会自动结束进程。'; return 1; }
   [[ -w $(dirname -- "$target") && $hash != - ]] || { echo '目标目录不可写或无法校验文件。'; return 1; }
   before=$target; fingerprint=$hash
   if [[ $action == patch ]]; then
@@ -59,6 +58,11 @@ change_target(){
   else
     echo '将按上游备份清单恢复所选文件，不强制覆盖。'
     word=RESTORE; expected=unpatched
+  fi
+  if [[ $count != 0 ]]; then
+    node "$here/stop-agy.js" "$target" || return 1
+    inspect_target || return 1
+    [[ $before == "$target" && $fingerprint == "$hash" && $count == 0 ]] || { echo '文件变化或仍有进程占用，取消操作。'; return 1; }
   fi
   ask "输入 $word 确认，其他输入取消 > "
   [[ $answer == "$word" ]] || { echo '已取消'; return 0; }
@@ -73,7 +77,7 @@ printf '工具目录  %s\n仅运行可信来源的 unlock.js。默认不写入�
 while :; do
   printf '\n── agy CLI 管理 ──  %s\n' "$bin"
   echo '1 状态与进程    2 预览修改    3 备份并应用    4 恢复原版'
-  echo '5 版本与额度    6 选择路径    7 全客户端状态  0 退出'
+  echo '5 版本与额度    6 选择路径    7 全客户端状态  8 结束所有 agy 进程  0 退出'
   ask '选择 [1] > '
   case "$answer" in
     1|'') inspect_target ;;
@@ -87,6 +91,7 @@ while :; do
     6) ask 'agy 可执行文件绝对路径（回车取消）> '
        if [[ $answer == /* && -f $answer && -x $answer ]]; then bin=$answer; elif [[ -n $answer ]]; then echo '路径无效，保留原路径。'; fi ;;
     7) tool status ;;
+    8) node "$here/stop-agy.js" "$(readlink -f -- "$bin" 2>/dev/null || true)" ;;
     0|q|Q) exit 0 ;;
     *) echo '请输入菜单编号' ;;
   esac || echo '本次操作未完成，请检查上方信息。'
